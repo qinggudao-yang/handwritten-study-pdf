@@ -1,0 +1,25 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: pip install -e .
+      - run: hw-inspect --help && hw-render --help && hw-pipeline --help
+      - run: python -m unittest discover -s tests -v
+      - run: python -W error examples/build_demo.py --out-dir tmp/demo_out
+      - run: hw-render tmp/demo_out/demo_source.pdf examples/original-page.spec.json tmp/demo_out/demo_from_spec.pdf

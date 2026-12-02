@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handwritten-study-pdf"
+version = "0.1.0"
+description = "Collision-safe handwritten PDF annotation engine & AI study workflow for English reading materials"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "pymupdf>=1.28.2,<2",
+    "numpy>=1.26.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8.0"]
+
+[project.scripts]
+hw-inspect = "engine.inspect_pdf:main"
+hw-pipeline = "engine.study_pipeline:main"
+hw-render = "engine.render_from_spec:main"
+
+[tool.setuptools.packages.find]
+include = ["engine*"]

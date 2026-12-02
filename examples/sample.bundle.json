@@ -1,0 +1,151 @@
+{
+  "id": "walden-1854-excerpt",
+  "slug": "walden-1854-excerpt",
+  "title": "Where I Lived, and What I Lived For",
+  "subtitle": "Henry David Thoreau · Walden (1854, Public Domain)",
+  "source": "Walden (1854) — Public Domain Excerpt",
+  "sourceGroup": "book",
+  "sourceSub": "Classic Essays · Walden (1854)",
+  "meta": {
+    "header": "CLASSIC ESSAYS · HANDWRITTEN STUDY EDITION",
+    "footer": "Walden (1854) · Handwritten Study PDF"
+  },
+  "paragraphs": [
+    {
+      "index": 1,
+      "label": "P1",
+      "theme": "Living deliberately & confronting essential facts",
+      "sentences": [
+        {
+          "en": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+          "zh": "我步入丛林，是因为我希望清醒审慎地生活，只直面生命最本质的事实，看看能否领悟它要教给我的道理，免得临终时才发现自己从未真正活过。",
+          "syntax": "because 引导原因状语从句；live deliberately「清醒审慎地生活」；front 作动词意为「直面」。",
+          "star": true
+        },
+        {
+          "en": "I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life.",
+          "zh": "我想要深入生活，汲尽生命的精髓，活得刚毅简朴，把一切非生命之物悉数击退。",
+          "syntax": "so...as to 表结果状语；put to rout「彻底击溃、驱散」。",
+          "star": false
+        },
+        {
+          "en": "Yet most men, through mere ignorance and mistake, are so occupied with the factitious cares and superfluously coarse labors of life that its finer fruits cannot be plucked by them.",
+          "zh": "然而，大多数人因无知与误判，终日疲于虚妄人为的烦忧与多余的粗重劳作，以致无暇采摘生命更精微的果实。",
+          "syntax": "Yet 强转折；so occupied with... that... 因果结构；factitious「人为虚妄的」。",
+          "star": true
+        }
+      ],
+      "highlights": [
+        ["live deliberately", "hl_yellow"],
+        ["factitious cares", "hl_peach"]
+      ],
+      "underlines": [
+        ["essential facts of life", "single", "red"],
+        ["finer fruits cannot be plucked", "wavy", "red"]
+      ],
+      "ovals": ["Yet"]
+    }
+  ],
+  "words": [
+    {
+      "id": "walden-deliberately",
+      "term": "deliberately",
+      "matchInText": "deliberately",
+      "phonetic": "/dɪˈlɪbərətli/",
+      "pos": "adv.",
+      "gloss": "清醒审慎地",
+      "meaning": "深思熟虑地、有意识地",
+      "paragraph": 1,
+      "kind": "syllabus",
+      "ledger": true,
+      "tier": 1,
+      "sentence": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+      "translation": "我步入丛林，是因为我希望清醒审慎地生活，只直面生命最本质的事实，免得临终时才发现自己从未真正活过。",
+      "root": "熟虑后有意为之",
+      "level": "cet6",
+      "posGroup": "adv.",
+      "rarity": "academic",
+      "tags": ["经典散文", "哲学思辨"]
+    },
+    {
+      "id": "walden-front",
+      "term": "front",
+      "matchInText": "front",
+      "phonetic": "/frʌnt/",
+      "pos": "v.",
+      "gloss": "直面/面对",
+      "meaning": "直面、正视（熟词动用）",
+      "paragraph": 1,
+      "kind": "polysemy",
+      "ledger": true,
+      "tier": 1,
+      "sentence": "I went to the woods because I wished to live deliberately, to front only the essential facts of life, and see if I could not learn what it had to teach, and not, when I came to die, discover that I had not lived.",
+      "translation": "我步入丛林，是因为我希望清醒审慎地生活，只直面生命最本质的事实。",
+      "twist": "熟词动用：不作「前面」，意为「直面、正视」",
+      "level": "cet6",
+      "posGroup": "v.",
+      "rarity": "academic",
+      "tags": ["熟词僻义", "经典散文"]
+    },
+    {
+      "id": "walden-marrow",
+      "term": "marrow",
+      "matchInText": "marrow",
+      "phonetic": "/ˈmæroʊ/",
+      "pos": "n.",
+      "gloss": "精髓/骨髓",
+      "meaning": "骨髓；比喻事物的核心精髓",
+      "paragraph": 1,
+      "kind": "beyond",
+      "ledger": true,
+      "tier": 1,
+      "sentence": "I wanted to live deep and suck out all the marrow of life, to live so sturdily and Spartan-like as to put to rout all that was not life.",
+      "translation": "我想要深入生活，汲尽生命的精髓。",
+      "level": "gre",
+      "posGroup": "n.",
+      "rarity": "rare",
+      "tags": ["文学意象", "经典散文"]
+    },
+    {
+      "id": "walden-factitious",
+      "term": "factitious",
+      "matchInText": "factitious",
+      "phonetic": "/fækˈtɪʃəs/",
+      "pos": "adj.",
+      "gloss": "人为虚妄的",
+      "meaning": "人为造作的、非自然的、虚妄的",
+      "paragraph": 1,
+      "kind": "beyond",
+      "ledger": true,
+      "tier": 1,
+      "sentence": "Yet most men, through mere ignorance and mistake, are so occupied with the factitious cares and superfluously coarse labors of life that its finer fruits cannot be plucked by them.",
+      "translation": "然而，大多数人终日疲于虚妄人为的烦忧与多余的粗重劳作。",
+      "root": "人为造成的，常含不自然之意",
+      "confusable": "fictitious adj. 虚构的（小说/假名）",
+      "level": "gre",
+      "posGroup": "adj.",
+      "rarity": "rare",
+      "tags": ["词根精析", "哲学思辨"]
+    },
+    {
+      "id": "walden-superfluously",
+      "term": "superfluously",
+      "matchInText": "superfluously",
+      "phonetic": "/suːˈpɜːrfluəsli/",
+      "pos": "adv.",
+      "gloss": "多余冗杂地",
+      "meaning": "过剩地、毫无必要地",
+      "paragraph": 1,
+      "kind": "abstract",
+      "ledger": true,
+      "tier": 2,
+      "sentence": "Yet most men, through mere ignorance and mistake, are so occupied with the factitious cares and superfluously coarse labors of life that its finer fruits cannot be plucked by them.",
+      "translation": "大多数人终日疲于虚妄的烦忧与多余的粗重劳作。",
+      "root": "超出实际需要的程度",
+      "level": "gre",
+      "posGroup": "adv.",
+      "rarity": "rare",
+      "tags": ["词根精析", "经典散文"]
+    }
+  ]
+}
