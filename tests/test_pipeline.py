@@ -6,6 +6,8 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
 
 import pymupdf as pdf
@@ -180,6 +182,80 @@ class StudyPipelineTest(unittest.TestCase):
             r = p.search_for("RotatedInkTest")[0]
             self.assertFalse(tr.check_ink_clear(r), f"Failed to detect ink on {rot}-degree rotated page")
             doc.close()
+
+    def test_long_terms_and_glosses_fit_in_ledger_and_root_card(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            td_p = Path(td)
+            long_gloss_b = {
+                "id": "long-gloss",
+                "title": "Long Gloss Safety",
+                "paragraphs": [{"index": 1, "label": "P1", "sentences": [{"en": "Resilience endures under pressure.", "zh": "韧性在压力下延续。"}]}],
+                "words": [
+                    {
+                        "id": "lg-1",
+                        "term": "resilience under prolonged pressure in circumstances that test one's ability to adapt",
+                        "matchInText": "Resilience",
+                        "pos": "n.",
+                        "gloss": "这是一条故意写得特别特别特别长用来测试总账列宽自动缩放与省略号截断的中文超长释义",
+                        "root": "面对连续的压力仍然有能力恢复，并能根据变化调整自己的行动方式",
+                        "paragraph": 1,
+                        "kind": "syllabus",
+                        "ledger": True,
+                        "sentence": "Resilience endures under pressure.",
+                        "translation": "韧性在压力下延续。",
+                    },
+                    {
+                        "id": "lg-2",
+                        "term": "pressure",
+                        "gloss": "压力",
+                        "root": "使人感到负担的处境",
+                        "paragraph": 1,
+                        "sentence": "Resilience endures under pressure.",
+                        "translation": "韧性在压力下延续。",
+                    },
+                ],
+            }
+            bp = td_p / "lg.bundle.json"
+            bp.write_text(json.dumps(long_gloss_b, ensure_ascii=False), encoding="utf-8-sig")
+            res = sp.run_pipeline(bp, td_p / "out")
+            self.assertEqual(res["pdf_warnings"], [])
+            with pdf.open(res["pdf"]) as rendered:
+                ledger = rendered[-1].get_text()
+            self.assertIn("resilience", ledger)
+            self.assertIn("这是一条", ledger)
+            self.assertGreaterEqual(ledger.count("…"), 2)
+
+    def test_missing_micro_gloss_anchor_is_skipped(self) -> None:
+        with pdf.open() as doc:
+            page = doc.new_page(width=595, height=842)
+            page.insert_text((60, 120), "Hello world", fontsize=11)
+            tracker = eng.CollisionTracker.from_source_page(page, 1)
+            self.assertFalse(eng.try_micro_gloss(page, tracker, "nonexistent", "不存在", 100, 140))
+
+    def test_cli_reports_invalid_json_shape_and_protects_source(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            invalid = root / "list.json"
+            invalid.write_text("[]", encoding="utf-8")
+            source = root / "source.pdf"
+            with pdf.open() as doc:
+                doc.new_page().insert_text((60, 72), "Example text.")
+                doc.save(source)
+            source_bytes = source.read_bytes()
+
+            output = root / "out.pdf"
+            cases = [
+                (sp.main, [str(root / "missing.json"), "--out-dir", str(root)], "missing.json"),
+                (sp.main, [str(invalid), "--out-dir", str(root)], "Study bundle JSON must be an object"),
+                (render_from_spec.main, [str(source), str(invalid), str(output)], "Annotation spec JSON must be an object"),
+                (render_from_spec.main, [str(source), str(invalid), str(source)], "other than the source PDF"),
+            ]
+            for command, args, expected in cases:
+                with self.subTest(expected=expected), redirect_stderr(StringIO()) as stderr:
+                    self.assertEqual(command(args), 2)
+                    self.assertIn(expected, stderr.getvalue())
+            self.assertFalse(output.exists())
+            self.assertEqual(source.read_bytes(), source_bytes)
 
 
 if __name__ == "__main__":

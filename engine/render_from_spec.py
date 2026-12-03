@@ -170,9 +170,11 @@ def _apply_orig_page(page: pdf.Page, page_num: int, cfg: Dict[str, Any]) -> Coll
         rect = find_rects(page, ov["text"], ov["y0"], ov["y1"], ov.get("x0", 62.0), ov.get("x1", 82.0))[0]
         draw_oval(page, rect, color=resolve_color(ov.get("color", "red")), pad_x=2.2, pad_y=1.2, tracker=tr)
 
-    # 5. Micro-glosses LAST (strict 3-layer collision clearance)
-    for g in cfg.get("micro_glosses", []):
-        try_micro_gloss(
+    # 5. Place micro-glosses after the other annotations so they can avoid ink and marks.
+    micro_cfg = cfg.get("micro_glosses", [])
+    skipped: List[str] = []
+    for g in micro_cfg:
+        placed = try_micro_gloss(
             page,
             tr,
             g["word"],
@@ -183,6 +185,13 @@ def _apply_orig_page(page: pdf.Page, page_num: int, cfg: Dict[str, Any]) -> Coll
             x1=g.get("x1", 552.0),
             color=resolve_color(g.get("color", "green")),
             size=g.get("size", 5.9),
+        )
+        if not placed:
+            skipped.append(g["word"])
+    if skipped:
+        print(
+            f"[info] P{page_num} micro_glosses: placed {len(micro_cfg) - len(skipped)}/{len(micro_cfg)} "
+            f"(missing anchor or insufficient space: {', '.join(skipped)})"
         )
 
     return tr
@@ -343,7 +352,11 @@ def _build_vocab_page(doc: pdf.Document, pno: int, total: int, sheet_idx: int, s
 
 
 def run(source_pdf: Path, spec_json: Path, out_pdf: Path, verify_dir: Path | None) -> List[str]:
-    spec = json.loads(spec_json.read_text(encoding="utf-8"))
+    if source_pdf.resolve() == out_pdf.resolve():
+        raise ValueError("Choose an output PDF other than the source PDF.")
+    spec = json.loads(spec_json.read_text(encoding="utf-8-sig"))
+    if not isinstance(spec, dict):
+        raise ValueError("Annotation spec JSON must be an object.")
     meta = spec.get("meta", {})
     doc = pdf.open(str(source_pdf))
     orig_count = len(doc)
@@ -382,7 +395,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("out_pdf", type=Path)
     parser.add_argument("--verify-dir", type=Path, default=None)
     args = parser.parse_args(argv)
-    warnings = run(args.source_pdf, args.spec_json, args.out_pdf, args.verify_dir)
+    try:
+        warnings = run(args.source_pdf, args.spec_json, args.out_pdf, args.verify_dir)
+    except (OSError, ValueError, pdf.FileDataError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     if warnings:
         print(f"ERROR: Render emitted {len(warnings)} collision/bounds warning(s).", file=sys.stderr)
         return 1

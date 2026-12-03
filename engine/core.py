@@ -136,7 +136,7 @@ def resolve_color(c: Union[str, Sequence[float]]) -> Tuple[float, float, float]:
 
 
 def _seed(tag: str) -> int:
-    return int(hashlib.md5(tag.encode("utf-8")).hexdigest()[:8], 16)
+    return int(hashlib.sha256(tag.encode("utf-8")).hexdigest()[:8], 16)
 
 
 def _jitter(tag: str, i: int, amp: float = 0.35) -> float:
@@ -238,6 +238,23 @@ def _split_font_runs(text: str) -> List[Tuple[pdf.Font, str]]:
 
 def measure_hand(text: str, size: float) -> float:
     return sum(f.text_length(s, fontsize=size) for f, s in _split_font_runs(text))
+
+
+def _fit_note_text(text: str, width: float, size: float, min_size: float) -> Tuple[str, float]:
+    if measure_hand(text, size) <= width:
+        return text, size
+    if measure_hand(text, min_size) <= width:
+        return text, min_size
+
+    ellipsis = "…"
+    lower, upper = 0, len(text) - 1
+    while lower < upper:
+        middle = (lower + upper + 1) // 2
+        if measure_hand(text[:middle].rstrip() + ellipsis, min_size) <= width:
+            lower = middle
+        else:
+            upper = middle - 1
+    return text[:lower].rstrip() + ellipsis, min_size
 
 
 def write_note(
@@ -392,9 +409,20 @@ def merge_line_rects(rects: Sequence[pdf.Rect], y_tol: float = 2.5, x_gap: float
     return merged
 
 
-def find_rects(page: pdf.Page, text: str, y0: float, y1: float, x0: float = 44.0, x1: float = 552.0, merge: bool = True) -> List[pdf.Rect]:
+def find_rects(
+    page: pdf.Page,
+    text: str,
+    y0: float,
+    y1: float,
+    x0: float = 44.0,
+    x1: float = 552.0,
+    merge: bool = True,
+    *,
+    allow_missing: bool = False,
+) -> List[pdf.Rect]:
     rects = page.search_for(text, clip=pdf.Rect(x0, y0, x1, y1))
-    assert rects, f"Phrase not found on P{page.number+1} [{y0}..{y1}, {x0}..{x1}]: {text!r}"
+    if not rects and not allow_missing:
+        raise AssertionError(f"Phrase not found on P{page.number+1} [{y0}..{y1}, {x0}..{x1}]: {text!r}")
     return merge_line_rects(rects) if merge else rects
 
 
@@ -889,7 +917,9 @@ def try_micro_gloss(
     size: float = 5.9,
     prefer: str = "above",
 ) -> bool:
-    rects = find_rects(page, word, y0, y1, x0, x1, merge=True)
+    rects = find_rects(page, word, y0, y1, x0, x1, allow_missing=True)
+    if not rects:
+        return False
     r = rects[0]
     w = measure_hand(gloss, size)
     cx = (r.x0 + r.x1) / 2.0
@@ -1238,12 +1268,21 @@ def draw_root_card(
     draw_pen(page, [(60.0, top_y + 18.5), (536.0, top_y + 18.5)], color=HAIRLINE, width=0.45)
     # Subtle dashed center divider inside 2-col card
     draw_pen(page, [(295.5, top_y + 22.0), (295.5, top_y + card_h - 6.0)], color=HAIRLINE, width=0.45, dashes="[2.0 2.2] 0")
+    columns = ((60.0, 288.0), (303.0, 536.0))
     for i, (head, detail) in enumerate(entries):
-        cx = 60.0 if i % 2 == 0 else 303.0
+        cx, right = columns[i % 2]
         ry = top_y + 32.0 + (i // 2) * row_step
-        w_h = measure_hand(head, 8.0)
-        write_note(page, cx, ry, head, size=8.0, color=PEN_BLUE, tracker=tracker, label=f"{tag}:h:{i}", organic=True)
-        write_note(page, cx + w_h + 4.0, ry, detail, size=7.7, color=PEN_GRAY, tracker=tracker, label=f"{tag}:d:{i}")
+        head, head_size = _fit_note_text(head, (right - cx) * 0.60, 8.0, 7.1)
+        detail_x = cx + measure_hand(head, head_size) + 4.0
+        detail, detail_size = _fit_note_text(detail, right - detail_x, 7.7, 6.9)
+        write_note(
+            page, cx, ry, head, size=head_size, color=PEN_BLUE, max_x=right,
+            tracker=tracker, label=f"{tag}:h:{i}", organic=True,
+        )
+        write_note(
+            page, detail_x, ry, detail, size=detail_size, color=PEN_GRAY, max_x=right,
+            tracker=tracker, label=f"{tag}:d:{i}",
+        )
     return top_y + card_h
 
 
@@ -1391,6 +1430,10 @@ def draw_vocab_ledger_block(
     widths = sorted(measure_hand(w, 8.1) for w, _ in words)
     p78 = widths[min(len(widths) - 1, int(len(widths) * 0.78))] if widths else 64.0
     def_col_dx = tab_offset if tab_offset is not None else min(col_w * 0.48, max(58.0, p78 + 8.0))
+    head_x = x0 + 3.0
+    max_def_x = x0 + col_w - 1.0
+    latest_def_x = max_def_x - col_w * 0.36
+    column_gap = 6.0
 
     cy = y0 + 21.0
     for wi, (en, zh) in enumerate(words):
@@ -1404,11 +1447,12 @@ def draw_vocab_ledger_block(
             # Subtle rhythm hairline every 5 words
             draw_pen(page, [(x0, cy - 11.6), (x0 + col_w, cy - 11.6)], color=HAIRLINE, width=0.40, dashes="[2.0 2.0] 0")
 
-        en_w = measure_hand(en, 8.1)
-        write_note(page, x0 + 3.0, cy, en, size=8.1, color=accent, tracker=tr, label=f"{tag}:e{wi}", organic=True)
-        # Snap definition to uniform column tab-stop; gracefully nudge only for extra-long phrases
-        def_x = x0 + max(def_col_dx, en_w + 9.0)
-        write_note(page, def_x, cy, zh, size=7.75, color=PEN_GRAY, max_x=x0 + col_w - 1.0, tracker=tr, label=f"{tag}:z{wi}")
+        en_text, en_size = _fit_note_text(en, latest_def_x - head_x - column_gap, 8.1, 7.1)
+        en_right = head_x + measure_hand(en_text, en_size)
+        write_note(page, head_x, cy, en_text, size=en_size, color=accent, tracker=tr, label=f"{tag}:e{wi}", organic=True)
+        def_x = min(latest_def_x, max(x0 + def_col_dx, en_right + column_gap))
+        zh_text, zh_size = _fit_note_text(zh, max_def_x - def_x, 7.75, 6.9)
+        write_note(page, def_x, cy, zh_text, size=zh_size, color=PEN_GRAY, max_x=max_def_x, tracker=tr, label=f"{tag}:z{wi}")
         cy += row_h
     return cy
 

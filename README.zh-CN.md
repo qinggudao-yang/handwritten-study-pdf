@@ -23,7 +23,7 @@
 python -m pip install -e .
 ```
 
-运行 `python fonts/download_fonts.py` 可选装悠哉手写字体。引擎也支持系统字体及 PyMuPDF 内置字体。
+运行 `python fonts/download_fonts.py` 可选装悠哉手写字体。引擎也可以使用系统字体或 PyMuPDF 内置字体，批注的字形取决于实际选用的字体。
 
 ## 从文本生成精读 PDF
 
@@ -33,7 +33,7 @@ python -m pip install -e .
 hw-pipeline examples/sample.bundle.json --out-dir outputs/walden --verify-dir outputs/walden/pngs
 ```
 
-可按 [词包规范](skill/references/bundle-schema.md) 制作自己的输入。加上 `--shell path/to/float-words-shell.html` 并指向浮词小世界构建的模板，就能同时生成离线词汇画廊。
+生成的 PDF 位于 `outputs/walden/walden-1854-excerpt.study.pdf`。重新生成已有文件时加 `--overwrite`。可按 [词包规范](skill/references/bundle-schema.md) 制作自己的输入。加上 `--shell path/to/float-words-shell.html` 并指向浮词小世界构建的模板，就能同时生成离线词汇画廊。
 
 ## 在已有 PDF 上叠加批注
 

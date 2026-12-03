@@ -79,6 +79,8 @@ def infer_pos_group(pos: str, term: str) -> str:
 
 def validate_and_enrich_bundle(bundle: Dict[str, Any]) -> Dict[str, Any]:
     """Validate sentence/paragraph grounding & normalize orthogonal faceted tags."""
+    if not isinstance(bundle, dict):
+        raise ValueError("Study bundle JSON must be an object.")
     paras = bundle.get("paragraphs", [])
     words = bundle.get("words", [])
     if not bundle.get("id") or not bundle.get("title"):
@@ -495,7 +497,7 @@ def render_bundle_pdf(
                     for w in p_words:
                         detail = w.get("root") or w.get("twist") or w.get("note") or w.get("meaning", "")
                         if detail:
-                            entries.append((w["term"], f"{w.get('pos', '')} {detail}".strip()[:28]))
+                            entries.append((w["term"], f"{w.get('pos', '')} {detail}".strip()))
                         if len(entries) >= 6:
                             break
                 if entries:
@@ -670,15 +672,19 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--skip-pdf", action="store_true")
     parser.add_argument("--overwrite", action="store_true", help="Allow overwriting existing output files")
     args = parser.parse_args(argv)
-    res = run_pipeline(
-        args.bundle_json,
-        args.out_dir,
-        args.decks_dir,
-        args.verify_dir,
-        args.shell,
-        args.skip_pdf,
-        args.overwrite,
-    )
+    try:
+        res = run_pipeline(
+            args.bundle_json,
+            args.out_dir,
+            args.decks_dir,
+            args.verify_dir,
+            args.shell,
+            args.skip_pdf,
+            args.overwrite,
+        )
+    except (OSError, ValueError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     print(json.dumps(res, ensure_ascii=False, indent=2))
     if res["pdf_warnings"]:
         print(f"ERROR: PDF emitted {len(res['pdf_warnings'])} layout/collision warning(s).", file=sys.stderr)

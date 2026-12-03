@@ -43,6 +43,8 @@ def inspect(pdf_path: Path) -> None:
                 x0, y0, x1, y1 = ln["bbox"]
                 lines.append((y0, y1, x0, x1, txt))
         lines.sort(key=lambda t: (round(t[0], 1), t[2]))
+        if not lines:
+            print(f"  [warning] Page {pno + 1} has no searchable text. Apply OCR before annotating.")
 
         prev_y1 = None
         for y0, y1, x0, x1, txt in lines:
@@ -101,7 +103,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     args = parser.parse_args(argv)
     if not sys.stdout.isatty() and hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
-    inspect(args.source_pdf)
+    try:
+        inspect(args.source_pdf)
+    except (OSError, ValueError, pdf.FileDataError) as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        return 2
     return 0
 
 

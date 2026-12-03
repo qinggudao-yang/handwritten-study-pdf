@@ -23,7 +23,7 @@ In a Python 3.10+ environment, run from the repository root:
 python -m pip install -e .
 ```
 
-For the optional Yozai handwriting font, run `python fonts/download_fonts.py`. The engine can also use system fonts or the built-in fonts from PyMuPDF.
+Run `python fonts/download_fonts.py` to install the optional Yozai handwriting font. The engine can also use a system font or a font built into PyMuPDF. The appearance of the notes depends on the font it finds.
 
 ## Render a reading edition from text
 
@@ -33,7 +33,7 @@ A study bundle provides paragraph text, translations, and vocabulary tied to sou
 hw-pipeline examples/sample.bundle.json --out-dir outputs/walden --verify-dir outputs/walden/pngs
 ```
 
-See the [bundle reference](skill/references/bundle-schema.md) to make your own. To generate a vocabulary gallery at the same time, append `--shell path/to/float-words-shell.html` using the template built by the companion `float-words` project.
+The PDF is saved to `outputs/walden/walden-1854-excerpt.study.pdf`. Pass `--overwrite` to regenerate existing outputs. See the [bundle reference](skill/references/bundle-schema.md) to make your own. To generate a vocabulary gallery at the same time, append `--shell path/to/float-words-shell.html` using the template built by the companion `float-words` project.
 
 ## Annotate an existing PDF
 
